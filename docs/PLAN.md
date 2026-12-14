@@ -81,6 +81,16 @@ interface ConditionProfile {
 - Egzersiz: kısıt yok; kademeli program, enerji 1–5 düşükse hafifletme önerisi.
 - Tüm metinlerde: doz değişikliği kararı doktorun.
 
+### pcos (partner: PKOS, Diane-35 + Ocean Polisitol)
+- Diane: günde 1, aynı saat; **21 gün hap + 7 gün ara** döngüsü (kutu prospektüsüne göre teyit). Kutu günü göstergesi (ör. 12/21, ara haftası). Faz 2 ilaç modeli döngüsel takvimi desteklemeli.
+- Unutulan hap: gecikme süresine göre prospektüsteki talimatı göster (Diane'de sınır 12 saat olarak biliniyor; metni prospektüsten teyit et). Kesin yorum yapma.
+- Hap sonrası 3–4 saat içinde kusma/ishal kaydı → "koruma etkilenebilir, prospektüse bak" uyarısı.
+- Bilgi notu: sigara + kombine hap pıhtı riskini artırır; bacakta ağrı/şişlik, ani nefes darlığı → acil. Diane'nin ne kadar süre kullanılacağı doktor kararı.
+- Polisitol (inositol + folik asit içerdiği biliniyor, içerik/doz kutudan teyit): kutudaki kullanıma göre hatırlatma.
+- Diyet: düşük glisemik yük önerisi; yemeklere `rafine-karb`/`sekerli` etiketi ekle, öğünde protein+lif varsa olumlu geri bildirim. %5–10 kilo kaybında "belirtiler iyileşebilir" motivasyon notu.
+- Egzersiz: haftada ~150 dk aerobik + 2 gün direnç (insülin duyarlılığı için genel öneri).
+- Opsiyonel takip: adet düzeni/hap kutusu, sivilce/kıllanma (1–5) — Faz 4'te partnere sorulacak.
+
 ## Yemek veritabanı
 ~250 kayıt, JSON seed: çorbalar, ana yemekler, pilav/makarna, hamur işleri, kahvaltılık, süt ürünleri, et/tavuk/balık, sebze/meyve, içecekler, tatlılar, atıştırmalıklar. Türk porsiyon birimleri: kase, tabak, dilim, adet, yemek kaşığı, çay bardağı, su bardağı, avuç. Değerler genel kaynaklara dayalı yaklaşık değerler; kullanıcı düzenleyebilir.
 
@@ -88,9 +98,10 @@ interface ConditionProfile {
 1. **Temel**: proje iskeleti, PWA, Dexie, kurulum, hesaplamalar + testler, Bugün ekranı, yemek ekleme + seed DB, su, tartı/trend, yedek. GitHub Pages deploy.
 2. **İlaç + hipotiroid**: ilaç modülü, .ics, kural motoru, hypothyroid profili, Sağlık ekranı.
 3. **Egzersiz**: program + kayıt + MET tablosu.
-4. **Partner profili**: kız arkadaşının hastalık profili (bilgi gelince).
+4. **Partner profili**: `pcos` profili (yukarıda).
 5. **Cila (opsiyonel)**: seri/rozetler, haftalık özet, doktor için PDF özet, Web Push.
 
-## Açık sorular
-- Partnerin hastalığı/ilaçları (Faz 4).
-- GitHub repo adı ve public/private (Pages private repoda ücretli plan ister).
+## Açık sorular (Faz 4 başında partnere)
+- Diane 21/7 mi kullanıyor, hangi saatte? Polisitol günde kaç kez, aç/tok?
+- Sigara kullanıyor mu? (uyarı metni için)
+- Adet/semptom takibi istiyor mu?
