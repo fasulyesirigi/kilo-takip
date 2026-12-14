@@ -1,0 +1,107 @@
+import { useState } from 'preact/hooks';
+import { db, useLive } from '../db';
+import type { Profile, Targets } from '../types';
+import { computeBaseTargets } from '../lib/calc';
+import { ProfileForm, type ProfileInput } from '../components/ProfileForm';
+import { restoreBackup, saveBackup } from '../lib/backup';
+
+export function Settings({ profile }: { profile: Profile }) {
+  const latest = useLive(() => db.weights.orderBy('date').last(), []);
+  const base = computeBaseTargets(profile, latest?.kg ?? profile.startWeightKg);
+  const [msg, setMsg] = useState('');
+
+  const saveProfile = async (p: ProfileInput) => {
+    await db.profile.update(1, p);
+    setMsg('Profil kaydedildi.');
+  };
+
+  const backup = async () => {
+    try {
+      if (await saveBackup()) setMsg('Yedek kaydedildi. Dosyayı Drive/iCloud gibi güvenli bir yere koy.');
+    } catch (e) {
+      setMsg(`Yedek alınamadı: ${(e as Error).message}`);
+    }
+  };
+
+  const restore = async (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!confirm('Yedek yüklenince bu telefondaki mevcut verilerin yerine geçer. Devam edilsin mi?')) return;
+    try {
+      await restoreBackup(file);
+      setMsg('Yedek yüklendi.');
+    } catch (err) {
+      setMsg((err as Error).message);
+    }
+  };
+
+  return (
+    <>
+      <header class="pagehead">
+        <h2>Ayarlar</h2>
+      </header>
+      {msg && (
+        <p class="toast-inline" onClick={() => setMsg('')}>
+          {msg}
+        </p>
+      )}
+
+      <section class="card">
+        <h3>Günlük hedefler</h3>
+        <p class="hint">
+          Boş bırakırsan uygulama hesaplar. Doktorun veya diyetisyenin bir değer verdiyse buraya yaz; hesaplananın yerine geçer.
+        </p>
+        <TargetInput field="kcal" label="Kalori (kcal)" base={base} profile={profile} />
+        <TargetInput field="proteinG" label="Protein (g)" base={base} profile={profile} />
+        <TargetInput field="waterMl" label="Su (ml)" base={base} profile={profile} />
+      </section>
+
+      <section class="card">
+        <h3>Yedek</h3>
+        <p class="hint">
+          Veriler sadece bu telefonda. Ayda bir yedek al ve dosyayı Drive, iCloud ya da WhatsApp'ta kendine göndererek sakla.
+          {profile.lastBackupAt && ` Son yedek: ${new Date(profile.lastBackupAt).toLocaleDateString('tr-TR')}.`}
+        </p>
+        <div class="btn-row">
+          <button class="btn primary" onClick={backup}>
+            Yedek al
+          </button>
+          <label class="btn">
+            Yedekten yükle
+            <input type="file" accept="application/json,.json" hidden onChange={restore} />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Profil</h3>
+        <ProfileForm initial={profile} submitLabel="Kaydet" onSubmit={saveProfile} />
+      </section>
+
+      <p class="hint center">
+        Bu uygulama tıbbi tavsiye vermez. Kalori ve hedefler genel formüllere dayanır; ilaç ve diyet kararlarını doktorunla ver.
+      </p>
+    </>
+  );
+}
+
+function TargetInput({ field, label, base, profile }: { field: keyof Targets; label: string; base: Targets; profile: Profile }) {
+  const current = profile.targetsOverride?.[field];
+  const save = (raw: string) => {
+    const v = Number(raw.replace(',', '.'));
+    const next = { ...profile.targetsOverride };
+    if (v > 0) next[field] = Math.round(v);
+    else delete next[field];
+    db.profile.update(1, { targetsOverride: next });
+  };
+  return (
+    <label class="form target">
+      <span>
+        {label} <span class="muted small">hesaplanan: {base[field]}</span>
+      </span>
+      <input inputMode="numeric" placeholder={String(base[field])} value={current ?? ''} onChange={(e) => save(e.currentTarget.value)} />
+    </label>
+  );
+}

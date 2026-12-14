@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'preact/hooks';
+import { getProfile, useLive } from './db';
+import { Today } from './screens/Today';
+import { AddFood } from './screens/AddFood';
+import { Progress } from './screens/Progress';
+import { Settings } from './screens/Settings';
+import { Setup } from './screens/Setup';
+import { readRoute } from './lib/router';
+
+const TABS = [
+  { path: '/', label: 'Bugün', icon: '◉' },
+  { path: '/ekle', label: 'Yemek', icon: '+' },
+  { path: '/ilerleme', label: 'İlerleme', icon: '↘' },
+  { path: '/ayarlar', label: 'Ayarlar', icon: '⚙' },
+];
+
+export function App() {
+  const [route, setRoute] = useState(readRoute);
+  const profile = useLive(getProfile);
+
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(readRoute());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  if (profile === undefined) return <div class="loading">Yükleniyor…</div>;
+  if (profile === null) return <Setup />;
+
+  let screen;
+  switch (route.path) {
+    case '/ekle':
+      screen = <AddFood params={route.params} />;
+      break;
+    case '/ilerleme':
+      screen = <Progress profile={profile} />;
+      break;
+    case '/ayarlar':
+      screen = <Settings profile={profile} />;
+      break;
+    default:
+      screen = <Today profile={profile} params={route.params} />;
+  }
+
+  return (
+    <>
+      <main class="screen">{screen}</main>
+      <nav class="tabbar">
+        {TABS.map((t) => (
+          <a key={t.path} href={`#${t.path}`} class={route.path === t.path ? 'active' : ''}>
+            <span class="tab-icon">{t.icon}</span>
+            <span>{t.label}</span>
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+}
