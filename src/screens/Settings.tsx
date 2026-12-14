@@ -78,6 +78,17 @@ export function Settings({ profile }: { profile: Profile }) {
         </section>
       )}
 
+      {profile.conditions.includes('pmos') && (
+        <section class="card">
+          <h3>PMOS (PKOS)</h3>
+          <label class="check target">
+            <input type="checkbox" checked={!!profile.smoker} onChange={(e) => db.profile.update(1, { smoker: e.currentTarget.checked })} />
+            Sigara kullanıyorum
+          </label>
+          <p class="hint">Kombine hapla ilgili uyarıları buna göre gösteririm. Bu bilgi sadece bu telefonda kalır.</p>
+        </section>
+      )}
+
       <section class="card">
         <h3>Yedek</h3>
         <p class="hint">

@@ -8,6 +8,8 @@ export const MED_TAG_LABELS: Record<MedTag, string> = {
   magnezyum: 'Magnezyum',
   antasit: 'Mide ilacı / antasit',
   biotin: 'Biotin',
+  'kombine-hap': 'Kombine hap (ör. Diane-35)',
+  inositol: 'İnositol (ör. Polisitol)',
 };
 
 export const TIMING_LABELS: Record<MedTiming, string> = {

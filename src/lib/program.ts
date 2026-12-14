@@ -3,7 +3,7 @@ import { parseDateStr } from './date';
 
 export const PERSONS: { id: Person; name: string; conditions: string[] }[] = [
   { id: 'yavuz', name: 'Yavuz', conditions: ['hypothyroid'] },
-  { id: 'kardelen', name: 'Kardelen', conditions: [] },
+  { id: 'kardelen', name: 'Kardelen', conditions: ['pmos'] },
 ];
 
 export const WEEKDAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'] as const;

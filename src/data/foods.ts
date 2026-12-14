@@ -5,9 +5,9 @@ import type { Food, FoodUnit } from '../types';
  * (tarif ve porsiyona göre değişir); uygulamada düzenlenebilir.
  * Satır: [ad, kategori, kcal/100g, protein g/100g, "birim:gram|birim:gram", "etiket,etiket"]
  * Sıvılarda 1 ml ≈ 1 g kabul edilir.
- * Etiketler: kafein, kalsiyum, soya, yuksek-lif, turpgil, tuzlu
+ * Etiketler: kafein, kalsiyum, soya, yuksek-lif, turpgil, tuzlu (+ GL_TAGS: sekerli, rafine-karb)
  */
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 export const CATEGORIES: Record<string, string> = {
   corba: 'Çorbalar',
@@ -287,6 +287,26 @@ const ROWS: Row[] = [
   ['Toz şeker', 'yag', 400, 0, 'çay kaşığı:5|küp şeker:3'],
 ];
 
+/**
+ * Glisemik yük etiketleri (PMOS profili kullanır). Ayrı tutuldu: SEED_VERSION artınca
+ * telefondaki mevcut hazır yemeklere de eklenir (ensureSeed etiketleri birleştirir).
+ */
+const SEKERLI = [
+  'Baklava', 'Künefe', 'Sütlaç', 'Kazandibi', 'Muhallebi', 'Revani', 'Şekerpare', 'Lokum', 'Tahin helvası', 'İrmik helvası',
+  'Aşure', 'Dondurma', 'Sütlü çikolata', 'Gofret', 'Bisküvi', 'Kurabiye', 'Kek', 'Yaş pasta', 'Profiterol', 'Bal', 'Reçel',
+  'Pekmez', 'Kakaolu fındık kreması', 'Türk kahvesi (orta şekerli)', 'Hazır kahve 3ü1 arada', 'Kola', 'Meyve suyu (paket)',
+  'Limonata', 'Salep', 'Sıcak çikolata', 'Toz şeker', 'Mısır gevreği', 'Hurma', 'Kuru üzüm',
+];
+const RAFINE = [
+  'Pirinç pilavı', 'Makarna (haşlanmış, sade)', 'Erişte', 'Patates püresi', 'Su böreği', 'Sigara böreği', 'Kol böreği (peynirli)',
+  'Gözleme (peynirli)', 'Poğaça (peynirli)', 'Açma', 'Simit', 'Lahmacun', 'Kıymalı pide', 'Kaşarlı pide', 'İskender', 'Köfte ekmek',
+  'Hamburger', 'Pizza', 'Patates kızartması', 'Kumpir', 'Kaşarlı tost', 'Karışık tost', 'Tavuk döner dürüm', 'Et döner dürüm',
+  'Beyaz ekmek', 'Lavaş', 'Bazlama', 'Pide ekmeği', 'Galeta', 'Kraker', 'Cips', 'Mısır gevreği',
+];
+export const GL_TAGS: Record<string, string[]> = {};
+for (const n of SEKERLI) (GL_TAGS[n] ??= []).push('sekerli');
+for (const n of RAFINE) (GL_TAGS[n] ??= []).push('rafine-karb');
+
 function parseUnits(s: string): FoodUnit[] {
   return s.split('|').map((part) => {
     const i = part.lastIndexOf(':');
@@ -300,7 +320,7 @@ export const SEED_FOODS: Food[] = ROWS.map(([name, category, kcal100, protein100
   kcal100,
   protein100,
   units: [...parseUnits(units), { name: 'gram', grams: 1 }],
-  tags: tags ? tags.split(',') : [],
+  tags: [...(tags ? tags.split(',') : []), ...(GL_TAGS[name] ?? [])],
   favorite: 0,
   custom: 0,
 }));

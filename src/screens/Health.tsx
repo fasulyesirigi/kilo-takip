@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
 import { db, useLive } from '../db';
-import type { LabResult, Profile } from '../types';
+import type { DailyNote, LabResult, Profile } from '../types';
 import { addDays, daysBetween, formatShort, todayStr } from '../lib/date';
 import { addMonths } from '../lib/meds';
+import { cycleStats } from '../lib/cycle';
 
 const TESTS: { test: string; unit: string }[] = [
   { test: 'TSH', unit: 'mIU/L' },
@@ -17,6 +18,7 @@ export function Health({ profile }: { profile: Profile }) {
   const note = useLive(() => db.dailyNotes.get(today), [today]);
   const history = useLive(() => db.dailyNotes.where('date').aboveOrEqual(addDays(today, -13)).sortBy('date'), [today]) ?? [];
   const hypo = profile.conditions.includes('hypothyroid');
+  const pmos = profile.conditions.includes('pmos');
 
   const lastTsh = labs.find((l) => l.test === 'TSH');
   const autoNext = lastTsh ? addMonths(lastTsh.date, 6) : '';
@@ -61,6 +63,8 @@ export function Health({ profile }: { profile: Profile }) {
           </div>
         )}
       </section>
+
+      {pmos && <PmosCard today={today} note={note} />}
 
       {hypo && (
         <section class="card">
@@ -114,6 +118,69 @@ export function Health({ profile }: { profile: Profile }) {
         Referans aralıkları laboratuvara göre değişir. Sonuçların yorumu ve doz kararı doktorunundur.
       </p>
     </>
+  );
+}
+
+const SCALE = ['', 'Yok', 'Hafif', 'Orta', 'Belirgin', 'Çok'];
+
+function PmosCard({ today, note }: { today: string; note: DailyNote | undefined }) {
+  const notes = useLive(() => db.dailyNotes.where('date').aboveOrEqual(addDays(today, -200)).sortBy('date'), [today]) ?? [];
+  const stats = cycleStats(notes, today);
+  const put = (patch: Partial<DailyNote>) => db.dailyNotes.put({ ...(note ?? { date: today }), ...patch, date: today });
+  const sick = note?.sickAt ?? [];
+  const recent = notes.filter((n) => n.acne || n.hair).slice(-1)[0];
+
+  return (
+    <section class="card">
+      <h3>Döngü ve belirtiler</h3>
+      <label class="check target">
+        <input type="checkbox" checked={!!note?.period} onChange={(e) => put({ period: e.currentTarget.checked || undefined })} />
+        Bugün adet günüm
+      </label>
+      <p class="muted small">
+        {stats.lastStart
+          ? `Son adet başlangıcı: ${formatShort(stats.lastStart)} (döngünün ${stats.dayOfCycle}. günü).${
+              stats.avgLength ? ` Ortalama döngü: ${stats.avgLength} gün.` : ''
+            }`
+          : 'Adet günlerini işaretlersen döngü uzunluğunu hesaplarım.'}{' '}
+        Hap kullanırken ara haftasındaki kanama gerçek adet değildir; döngü düzeni için doktorunla konuş.
+      </p>
+
+      {(['acne', 'hair'] as const).map((k) => (
+        <div key={k}>
+          <p class="small">{k === 'acne' ? 'Sivilce' : 'Kıllanma'} (1–5)</p>
+          <div class="segmented">
+            {[1, 2, 3, 4, 5].map((v) => (
+              <button key={v} class={note?.[k] === v ? 'on' : ''} onClick={() => put({ [k]: note?.[k] === v ? undefined : v })} aria-label={SCALE[v]}>
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {recent && recent.date !== today && (
+        <p class="muted small">
+          Son kayıt ({formatShort(recent.date)}): sivilce {recent.acne ?? '—'}, kıllanma {recent.hair ?? '—'}.
+        </p>
+      )}
+
+      <div class="btn-row">
+        <button class="btn" onClick={() => put({ sickAt: [...sick, new Date().toISOString()] })}>
+          Kusma/ishal oldu
+        </button>
+        {!!sick.length && (
+          <button class="btn" onClick={() => put({ sickAt: sick.slice(0, -1).length ? sick.slice(0, -1) : undefined })}>
+            Son kaydı geri al
+          </button>
+        )}
+      </div>
+      <p class="muted small">
+        {sick.length
+          ? `Bugün: ${sick.map((s) => new Date(s).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })).join(', ')}. `
+          : ''}
+        Haptan sonraki 4 saat içindeyse Bugün ekranında uyarırım.
+      </p>
+    </section>
   );
 }
 

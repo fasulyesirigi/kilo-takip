@@ -105,7 +105,7 @@ export function ProfileForm({ initial, submitLabel, onSubmit }: Props) {
             {c.name}
           </label>
         ))}
-        <p class="hint">Hastalığa özel uyarılar ve ilaç takibi sonraki sürümde gelecek.</p>
+        <p class="hint">Seçtiğin profile göre Bugün ekranında uyarılar, ilaç ve Sağlık ekranında ek takipler açılır.</p>
       </fieldset>
       {error && <p class="error">{error}</p>}
       <button type="submit" class="btn primary">

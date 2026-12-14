@@ -1,12 +1,13 @@
 import type { Med, MedLog, Profile } from '../types';
 import { isDueOn, slotDate, stockDays } from '../lib/meds';
 import { hypothyroid } from './hypothyroid';
+import { pmos } from './pmos';
 import type { Card, ConditionProfile, FoodInfo, RuleCtx, Warning } from './types';
 
 export type { Card, ConditionProfile, FoodInfo, RuleCtx, Warning } from './types';
 
 /** Kayıtlı hastalık profilleri. Yeni profil: modülü yaz, buraya ekle. */
-export const CONDITIONS: ConditionProfile[] = [hypothyroid];
+export const CONDITIONS: ConditionProfile[] = [hypothyroid, pmos];
 
 export function activeConditions(p: Profile): ConditionProfile[] {
   return CONDITIONS.filter((c) => p.conditions.includes(c.id));

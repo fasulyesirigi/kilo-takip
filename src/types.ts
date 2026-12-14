@@ -33,6 +33,8 @@ export interface Profile {
   nextLabDate?: string;
   /** Egzersizde yakılan kaloriyi günlük hedefe ekle (varsayılan: hayır) */
   exerciseAddBack?: boolean;
+  /** PMOS: sigara kullanıyor (kombine hap pıhtı uyarısı için) */
+  smoker?: boolean;
 }
 
 export interface FoodUnit {
@@ -93,7 +95,7 @@ export interface MetaEntry {
 }
 
 /** İlaç/takviye etiketleri; hastalık kuralları bunlara bakar */
-export type MedTag = 'levotiroksin' | 'kalsiyum' | 'demir' | 'magnezyum' | 'antasit' | 'biotin';
+export type MedTag = 'levotiroksin' | 'kalsiyum' | 'demir' | 'magnezyum' | 'antasit' | 'biotin' | 'kombine-hap' | 'inositol';
 export type MedTiming = 'empty' | 'food' | 'any';
 
 /** Her gün ya da döngüsel (ör. 21 gün hap + 7 gün ara) */
@@ -142,6 +144,14 @@ export interface DailyNote {
   /** 1–5 */
   energy?: number;
   note?: string;
+  /** PMOS: adet günü */
+  period?: boolean;
+  /** PMOS: sivilce 1–5 */
+  acne?: number;
+  /** PMOS: kıllanma 1–5 */
+  hair?: number;
+  /** Kusma/ishal zamanları (ISO); hap emilimi uyarısı için */
+  sickAt?: string[];
 }
 
 /** Ayrı oturumda Claude'a ürettirilen diyet + spor programı (docs/program-prompt.md formatı) */

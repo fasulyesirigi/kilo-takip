@@ -17,6 +17,24 @@ const EUTHYROX: Omit<Med, 'createdAt'> = {
   active: 1,
 };
 
+const DIANE: Omit<Med, 'createdAt' | 'schedule'> = {
+  name: 'Diane-35',
+  dose: '1 tablet',
+  times: ['21:00'],
+  timing: 'any',
+  tags: ['kombine-hap'],
+  active: 1,
+};
+const POLISITOL: Omit<Med, 'createdAt'> = {
+  name: 'Polisitol',
+  dose: '1 ölçek',
+  times: ['09:00'],
+  timing: 'any',
+  tags: ['inositol'],
+  schedule: { kind: 'daily' },
+  active: 1,
+};
+
 export function Meds({ profile }: { profile: Profile }) {
   const today = todayStr();
   const ctx = useRuleCtx(profile);
@@ -67,6 +85,22 @@ export function Meds({ profile }: { profile: Profile }) {
             <button class="btn wide" onClick={() => db.meds.add({ ...EUTHYROX, createdAt: new Date().toISOString() })}>
               Euthyrox 75 mcg ekle (07:00, aç karnına)
             </button>
+          )}
+          {profile.conditions.includes('pmos') && (
+            <>
+              <button
+                class="btn wide"
+                onClick={() =>
+                  setEditing({ ...DIANE, schedule: { kind: 'cycle', onDays: 21, offDays: 7, startDate: today }, createdAt: new Date().toISOString() })
+                }
+              >
+                Diane-35 ekle (21 gün + 7 gün ara)
+              </button>
+              <button class="btn wide" onClick={() => setEditing({ ...POLISITOL, createdAt: new Date().toISOString() })}>
+                Polisitol ekle (günde 1)
+              </button>
+              <p class="hint">Saatleri ve kutuya başladığın günü formda kendine göre ayarla; dozu kutudan teyit et.</p>
+            </>
           )}
         </section>
       )}

@@ -67,8 +67,15 @@ export async function ensureSeed(): Promise<void> {
   const meta = await db.meta.get('seedVersion');
   if (((meta?.value as number) ?? 0) >= SEED_VERSION) return;
   await db.transaction('rw', db.foods, db.meta, async () => {
-    const existing = new Set((await db.foods.toArray()).map((f) => f.name));
+    const all = await db.foods.toArray();
+    const existing = new Set(all.map((f) => f.name));
     await db.foods.bulkAdd(SEED_FOODS.filter((f) => !existing.has(f.name)));
+    // Hazır yemeklere yeni etiketleri ekle (sadece birleştirir; kullanıcının değerlerine dokunmaz)
+    const seedTags = new Map(SEED_FOODS.map((f) => [f.name, f.tags]));
+    for (const f of all) {
+      const add = (!f.custom && seedTags.get(f.name)?.filter((t) => !f.tags.includes(t))) || [];
+      if (add.length && f.id) await db.foods.update(f.id, { tags: [...f.tags, ...add] });
+    }
     await db.meta.put({ key: 'seedVersion', value: SEED_VERSION });
   });
 }

@@ -30,6 +30,8 @@ export interface RuleCtx {
   meds: Med[];
   /** Bugünün ilaç kayıtları */
   medLogs: MedLog[];
+  /** Dünün ilaç kayıtları (unutulan hap kontrolü için) */
+  yesterdayLogs?: MedLog[];
   /** Tarihe göre sıralı */
   labs: LabResult[];
   currentKg: number;
@@ -40,6 +42,8 @@ export interface RuleCtx {
 export interface FoodInfo {
   name: string;
   tags: string[];
+  kcal100?: number;
+  protein100?: number;
 }
 
 export interface ConditionProfile {

@@ -20,9 +20,10 @@ export function useRuleCtx(profile: Profile): RuleCtx | null {
   const today = todayStr();
   const meds = useLive(() => db.meds.where('active').equals(1).toArray(), []);
   const medLogs = useLive(() => db.medLogs.where('date').equals(today).toArray(), [today]);
+  const yesterdayLogs = useLive(() => db.medLogs.where('date').equals(addDays(today, -1)).toArray(), [today]);
   const labs = useLive(() => db.labs.orderBy('date').toArray(), []);
   const latest = useLive(() => db.weights.orderBy('date').last(), []);
   const notes = useLive(() => db.dailyNotes.where('date').aboveOrEqual(addDays(today, -13)).sortBy('date'), [today]);
-  if (!meds || !medLogs || !labs || !notes) return null;
-  return { profile, now, today, meds, medLogs, labs, notes, currentKg: latest?.kg ?? profile.startWeightKg };
+  if (!meds || !medLogs || !yesterdayLogs || !labs || !notes) return null;
+  return { profile, now, today, meds, medLogs, yesterdayLogs, labs, notes, currentKg: latest?.kg ?? profile.startWeightKg };
 }
