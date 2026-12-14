@@ -81,7 +81,8 @@ interface ConditionProfile {
 - Egzersiz: kısıt yok; kademeli program, enerji 1–5 düşükse hafifletme önerisi.
 - Tüm metinlerde: doz değişikliği kararı doktorun.
 
-### pcos (partner: PKOS, Diane-35 + Ocean Polisitol)
+### pmos (partner: PMOS, eski adıyla PKOS/PCOS; Diane-35 + Ocean Polisitol)
+UI'da "PMOS (PKOS)" göster; kod id'si `pmos`.
 - Diane: günde 1, aynı saat; **21 gün hap + 7 gün ara** döngüsü (kutu prospektüsüne göre teyit). Kutu günü göstergesi (ör. 12/21, ara haftası). Faz 2 ilaç modeli döngüsel takvimi desteklemeli.
 - Unutulan hap: gecikme süresine göre prospektüsteki talimatı göster (Diane'de sınır 12 saat olarak biliniyor; metni prospektüsten teyit et). Kesin yorum yapma.
 - Hap sonrası 3–4 saat içinde kusma/ishal kaydı → "koruma etkilenebilir, prospektüse bak" uyarısı.
@@ -98,7 +99,7 @@ interface ConditionProfile {
 1. **Temel**: proje iskeleti, PWA, Dexie, kurulum, hesaplamalar + testler, Bugün ekranı, yemek ekleme + seed DB, su, tartı/trend, yedek. GitHub Pages deploy.
 2. **İlaç + hipotiroid**: ilaç modülü, .ics, kural motoru, hypothyroid profili, Sağlık ekranı.
 3. **Egzersiz**: program + kayıt + MET tablosu.
-4. **Partner profili**: `pcos` profili (yukarıda).
+4. **Partner profili**: `pmos` profili (yukarıda).
 5. **Cila (opsiyonel)**: seri/rozetler, haftalık özet, doktor için PDF özet, Web Push.
 
 ## Açık sorular (Faz 4 başında partnere)
