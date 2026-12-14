@@ -5,6 +5,7 @@ import { bmi, goalProgress, movingAverage, round1 } from '../lib/calc';
 import { addDays, formatShort, todayStr } from '../lib/date';
 import { WeightChart } from '../components/WeightChart';
 import { Bar } from '../components/ui';
+import { Badges } from '../components/Badges';
 
 const n = (s: string) => Number(s.replace(',', '.'));
 
@@ -79,6 +80,8 @@ export function Progress({ profile }: { profile: Profile }) {
       <section class="card">
         <Bar label="Hedefe ilerleme" value={progress} max={1} text={`%${Math.round(progress * 100)}`} />
       </section>
+
+      <Badges profile={profile} weights={weights} />
 
       <section class="card">
         <div class="meal-head">

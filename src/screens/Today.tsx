@@ -8,6 +8,7 @@ import { DoseList, RuleCards } from '../components/Doses';
 import { useRuleCtx } from '../conditions/useRuleCtx';
 import { getProgram } from '../db';
 import { workoutFor } from '../lib/program';
+import { waterGoalDates } from '../lib/badges';
 
 export const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Kahvaltı' },
@@ -42,6 +43,8 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
   const waterMl = water.reduce((s, w) => s + w.ml, 0);
   const left = targets.kcal - kcal;
   const days = logDates ? streak(logDates, today) : 0;
+  const allWater = useLive(() => db.waterLogs.toArray(), []);
+  const waterDays = allWater ? streak(waterGoalDates(allWater, targets.waterMl), today) : 0;
 
   const addWater = (ml: number) => db.waterLogs.add({ date, time: new Date().toISOString(), ml });
   const undoWater = async () => {
@@ -95,8 +98,14 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
           )}
           {days > 0 && (
             <div>
-              <span class="muted small">Seri</span>
-              <strong>{days} gün</strong>
+              <span class="muted small">Kayıt serisi</span>
+              <strong>🔥 {days} gün</strong>
+            </div>
+          )}
+          {waterDays > 0 && (
+            <div>
+              <span class="muted small">Su serisi</span>
+              <strong>💧 {waterDays} gün</strong>
             </div>
           )}
         </div>

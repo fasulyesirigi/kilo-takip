@@ -765,3 +765,36 @@ ul.options li::marker {
 .today-day {
   outline: 2px solid var(--accent);
 }
+
+/* Rozetler */
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  opacity: 0.45;
+}
+.badge.on {
+  opacity: 1;
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.badge-icon {
+  font-size: 1.6rem;
+  filter: grayscale(1);
+}
+.badge.on .badge-icon {
+  filter: none;
+}
+.tiny {
+  font-size: 0.72rem;
+}
