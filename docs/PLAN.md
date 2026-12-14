@@ -1,8 +1,9 @@
 # Kilo Takip PWA — MVP Planı
 
 ## Durum (2026-12-14)
-- Faz 1 tamam (lokal): kurulum, Bugün, yemek ekle + ~230 hazır yemek, su, tartı/trend, bel, hedef override, yedek. Test + build geçiyor, tarayıcıda mobil boyutta denendi. Yedek al/yükle telefonda henüz denenmedi.
-- Sıradaki: GitHub repo `kilo-takip` (public) oluştur + push (onay bekliyor), Pages source = GitHub Actions, telefonlarda kurulum testi. Sonra Faz 2.
+- Faz 1 tamam ve yayında: https://fasulyesirigi.github.io/kilo-takip/ (repo fasulyesirigi/kilo-takip, Pages = GitHub Actions). Telefonda kurulum ve kullanım çalışıyor (Yavuz doğruladı).
+- Not: Claude'un tarayıcı paneli service worker kaydına izin vermiyor; SW/offline testi telefonda yapılır.
+- Sıradaki: Faz 2 (ilaç + hipotiroid).
 - Dev sunucu: `.claude/launch.json` → `kilo-takip-dev` (http://localhost:5173/kilo-takip/).
 
 ## Kararlar
