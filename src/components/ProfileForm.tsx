@@ -6,7 +6,7 @@ import { CONDITIONS } from '../conditions';
 export type ProfileInput = Omit<Profile, 'id' | 'createdAt' | 'lastBackupAt' | 'targetsOverride'>;
 
 interface Props {
-  initial?: Profile;
+  initial?: Partial<Profile>;
   submitLabel: string;
   onSubmit: (p: ProfileInput) => void | Promise<void>;
 }

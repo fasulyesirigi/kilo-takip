@@ -10,11 +10,15 @@ import type {
   Med,
   MedLog,
   MetaEntry,
+  Person,
   Profile,
+  Program,
   WaterLog,
   WeightEntry,
 } from './types';
 import { SEED_FOODS, SEED_VERSION } from './data/foods';
+import { BUNDLED_PROGRAMS } from './data/programs';
+import { parseProgram } from './lib/program';
 
 class AppDB extends Dexie {
   profile!: Table<Profile, number>;
@@ -101,6 +105,21 @@ export async function setDoseStatus(med: Med, date: string, slot: string, status
       if (fresh?.stock != null) await db.meds.update(med.id!, { stock: Math.max(0, fresh.stock + (isTaken ? -1 : 1)) });
     }
   });
+}
+
+/** Programı yükler: telefona yapıştırılan program, yoksa uygulamayla gelen. Kişi eşleşmezse null. */
+export async function getProgram(person: Person | undefined): Promise<Program | null> {
+  if (!person) return null;
+  const saved = (await db.meta.get('program'))?.value as Program | undefined;
+  if (saved?.person === person) return saved;
+  const text = BUNDLED_PROGRAMS[person];
+  if (!text) return null;
+  try {
+    return parseProgram(text);
+  } catch (e) {
+    console.error('Gömülü program okunamadı', e);
+    return null;
+  }
 }
 
 export async function getDismissed(): Promise<string[]> {

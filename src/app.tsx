@@ -8,6 +8,9 @@ import { Setup } from './screens/Setup';
 import { Meds } from './screens/Meds';
 import { Health } from './screens/Health';
 import { readRoute } from './lib/router';
+import { Program } from './screens/Program';
+import { PersonPick } from './components/PersonPick';
+import { db } from './db';
 
 const TABS = [
   { path: '/', label: 'Bugün', icon: '◉' },
@@ -33,6 +36,14 @@ export function App() {
 
   if (profile === undefined) return <div class="loading">Yükleniyor…</div>;
   if (profile === null) return <Setup />;
+  if (!profile.person) {
+    return (
+      <main class="screen setup">
+        <h1>Kilo Takip</h1>
+        <PersonPick onPick={(person) => db.profile.update(1, { person })} />
+      </main>
+    );
+  }
 
   let screen;
   switch (route.path) {
@@ -41,6 +52,9 @@ export function App() {
       break;
     case '/ilaclar':
       screen = <Meds profile={profile} />;
+      break;
+    case '/program':
+      screen = <Program profile={profile} />;
       break;
     case '/saglik':
       screen = <Health profile={profile} />;

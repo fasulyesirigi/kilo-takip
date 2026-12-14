@@ -731,3 +731,37 @@ textarea.note {
 .energy-bar.e2 {
   background: var(--warn);
 }
+
+/* Kişi seçimi ve program */
+.person-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.btn.person {
+  min-height: 64px;
+  font-size: 18px;
+}
+ul.plain {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 15px;
+}
+ul.plain li {
+  margin: 4px 0;
+}
+ul.options li::marker {
+  content: '◦ ';
+}
+.program-targets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.today-day {
+  outline: 2px solid var(--accent);
+}

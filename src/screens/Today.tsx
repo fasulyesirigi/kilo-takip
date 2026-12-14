@@ -6,6 +6,8 @@ import { addDays, daysBetween, formatLong, todayStr } from '../lib/date';
 import { Bar, Ring } from '../components/ui';
 import { DoseList, RuleCards } from '../components/Doses';
 import { useRuleCtx } from '../conditions/useRuleCtx';
+import { getProgram } from '../db';
+import { workoutFor } from '../lib/program';
 
 export const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Kahvaltı' },
@@ -25,6 +27,8 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
   const meds = useLive(() => db.meds.where('active').equals(1).toArray(), []) ?? [];
   const medLogs = useLive(() => db.medLogs.where('date').equals(date).toArray(), [date]) ?? [];
   const ctx = useRuleCtx(profile);
+  const program = useLive(() => getProgram(profile.person), [profile.person]);
+  const workout = program ? workoutFor(program, date) : null;
   const logDates = useLive(async () => new Set((await db.foodLogs.orderBy('date').uniqueKeys()) as string[]), []);
 
   const currentKg = latest?.kg ?? profile.startWeightKg;
@@ -113,6 +117,24 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
             </a>
           </div>
           <DoseList ctx={ctx} meds={meds} logs={medLogs} date={date} />
+        </section>
+      )}
+
+      {program !== undefined && (
+        <section class="card">
+          <div class="meal-head">
+            <h3>{program ? (workout ? `Spor: ${workout.title}` : 'Spor: dinlenme günü') : 'Programın'}</h3>
+            <a class="muted small" href="#/program">
+              {program ? 'Program ›' : 'Ekle ›'}
+            </a>
+          </div>
+          {!program && <p class="muted small">Diyet ve spor programını ekleyince günün antrenmanı burada görünür.</p>}
+          {workout?.items.map((it, i) => (
+            <div class="log-row" key={i}>
+              <span>{it.name}</span>
+              <span class="muted small">{it.detail}</span>
+            </div>
+          ))}
         </section>
       )}
 

@@ -4,6 +4,7 @@ import type { Profile, Targets } from '../types';
 import { computeBaseTargets } from '../lib/calc';
 import { ProfileForm, type ProfileInput } from '../components/ProfileForm';
 import { restoreBackup, saveBackup } from '../lib/backup';
+import { PERSONS } from '../lib/program';
 
 export function Settings({ profile }: { profile: Profile }) {
   const latest = useLive(() => db.weights.orderBy('date').last(), []);
@@ -87,6 +88,21 @@ export function Settings({ profile }: { profile: Profile }) {
             <input type="file" accept="application/json,.json" hidden onChange={restore} />
           </label>
         </div>
+      </section>
+
+      <section class="card">
+        <h3>Kişi ve program</h3>
+        <p class="hint">Bu telefon kimin? Program ekranı seçilen kişinin programını gösterir.</p>
+        <div class="segmented">
+          {PERSONS.map((p) => (
+            <button key={p.id} class={profile.person === p.id ? 'on' : ''} onClick={() => db.profile.update(1, { person: p.id })}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+        <a class="btn small ghost" href="#/program">
+          Programı aç ›
+        </a>
       </section>
 
       <section class="card">

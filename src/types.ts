@@ -8,8 +8,12 @@ export interface Targets {
   waterMl: number;
 }
 
+export type Person = 'yavuz' | 'kardelen';
+
 export interface Profile {
   id: 1;
+  /** Hangi kişinin telefonu; programı ve varsayılanları belirler */
+  person?: Person;
   name: string;
   sex: Sex;
   birthYear: number;
@@ -136,4 +140,27 @@ export interface DailyNote {
   /** 1–5 */
   energy?: number;
   note?: string;
+}
+
+/** Ayrı oturumda Claude'a ürettirilen diyet + spor programı (docs/program-prompt.md formatı) */
+export interface ProgramDay {
+  day: 'Pazartesi' | 'Salı' | 'Çarşamba' | 'Perşembe' | 'Cuma' | 'Cumartesi' | 'Pazar';
+  title: string;
+  items: { name: string; detail: string }[];
+}
+
+export interface Program {
+  version: 1;
+  person: Person;
+  createdAt: string;
+  summary: string;
+  targets?: Partial<Targets>;
+  diet: {
+    principles: string[];
+    meals: { meal: Meal; options: string[] }[];
+    avoid: string[];
+    notes: string[];
+  };
+  exercise: { week: ProgramDay[]; notes: string[] };
+  warnings: string[];
 }
