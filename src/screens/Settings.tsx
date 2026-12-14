@@ -57,6 +57,11 @@ export function Settings({ profile }: { profile: Profile }) {
         <TargetInput field="kcal" label="Kalori (kcal)" base={base} profile={profile} />
         <TargetInput field="proteinG" label="Protein (g)" base={base} profile={profile} />
         <TargetInput field="waterMl" label="Su (ml)" base={base} profile={profile} />
+        <label class="check target">
+          <input type="checkbox" checked={!!profile.exerciseAddBack} onChange={(e) => db.profile.update(1, { exerciseAddBack: e.currentTarget.checked })} />
+          Egzersizde yakılan kaloriyi günlük hedefe ekle
+        </label>
+        <p class="hint">Kapalı önerilir: yakılan kalori tahminidir ve genelde olduğundan yüksek çıkar.</p>
       </section>
 
       {profile.conditions.includes('hypothyroid') && (

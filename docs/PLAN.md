@@ -5,8 +5,9 @@
 - Not: Claude'un tarayıcı paneli service worker kaydına izin vermiyor; SW/offline testi telefonda yapılır.
 - Faz 2 yayında (8448387): ilaçlar (`/ilaclar`: günlük/döngülü takvim, Aldım/Atla/+30 dk, uyum %, stok, .ics), kural motoru (`src/conditions/`: types, index, hypothyroid, useRuleCtx), Bugün'de ilaç + kural kartları, yemek eklerken uyarı, Sağlık (`/saglik`: enerji 1–5 + not, tahliller, sonraki tahlil tarihi), Ayarlar'da kahvaltı bekleme 30/45/60. DB `version(2)`. Testler: `lib/meds.test.ts`, `conditions/hypothyroid.test.ts`.
 - Telefonda test edilecek: .ics'in Android/iPhone takvimine eklenmesi, 6 sekmeli alt menü, ilaç formu sheet'i.
-- Kişi + program (yerelde, push bekliyor): ilk girişte Yavuz/Kardelen seçimi (`profile.person`), `/program` ekranı (beslenme/spor), Bugün'de günün sporu kartı. Program API'siz: Yavuz ayrı Claude oturumunda `docs/program-prompt.md` ile JSON üretir, telefonda yapıştırır (`meta.program`). `src/data/programs.ts` gömülü program için var ama repo PUBLIC: sağlık bilgisi koymadan önce Yavuz'a sor.
-- Sıradaki: Faz 3 (egzersiz kaydı + MET); programdaki haftalık plan ile bağlanabilir.
+- Kişi + program (f74dd59, yayında): ilk girişte Yavuz/Kardelen seçimi (`profile.person`), `/program` ekranı (beslenme/spor), Bugün'de günün sporu kartı. Program API'siz: Yavuz ayrı Claude oturumunda `docs/program-prompt.md` ile JSON üretir, telefonda yapıştırır (`meta.program`). `src/data/programs.ts` gömülü program için var ama repo PUBLIC: sağlık bilgisi koymadan önce Yavuz'a sor.
+- Faz 3 (yerelde, push bekliyor): egzersiz kaydı `/spor` (`screens/Exercise.tsx`; Bugün'deki spor kartından ve Program'dan açılır, alt menüde yok). `lib/exercise.ts`: ~25 aktivite MET tablosu (Compendium yaklaşık), kcal = MET×kg×saat, program maddesi → aktivite eşleştirme + "30 dk" → süre, haftalık özet (150 dk kardiyo + 2 gün direnç). Program günlerinde "✓ Yapıldı". Enerji ≤2 ise hafif tut notu. Ayarlar: "yakılan kaloriyi hedefe ekle" (`profile.exerciseAddBack`, varsayılan kapalı). DB `version(3)` `exercises`, yedeğe eklendi. Test: `lib/exercise.test.ts`.
+- Sıradaki: Faz 4 (pmos profili; önce "Açık sorular"ı Kardelen'e sor).
 - Dev sunucu: `.claude/launch.json` → `kilo-takip-dev` (http://localhost:5173/kilo-takip/).
 
 ## Kararlar

@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
 import { db, getProgram, useLive } from '../db';
 import type { Profile, Program as ProgramT } from '../types';
-import { parseProgram, PERSONS, workoutFor } from '../lib/program';
-import { todayStr } from '../lib/date';
+import { parseProgram, PERSONS, WEEKDAYS, workoutFor } from '../lib/program';
+import { addDays, todayStr } from '../lib/date';
+import { weekStart } from '../lib/exercise';
 import { MEALS } from './Today';
 
 export function Program({ profile }: { profile: Profile }) {
@@ -135,14 +136,27 @@ function Diet({ program }: { program: ProgramT }) {
 }
 
 function Exercise({ program }: { program: ProgramT }) {
-  const today = workoutFor(program, todayStr())?.day;
+  const now = todayStr();
+  const today = workoutFor(program, now)?.day;
+  const start = weekStart(now);
+  const done = useLive(async () => {
+    const logs = await db.exercises.where('date').between(start, addDays(start, 6), true, true).toArray();
+    return new Set(logs.map((l) => WEEKDAYS[Math.round((Date.parse(l.date) - Date.parse(start)) / 86_400_000)]));
+  }, [start]);
   return (
     <>
+      <a class="btn wide" href="#/spor">
+        + Egzersiz kaydet
+      </a>
       {program.exercise.week.map((d) => (
         <section class={d.day === today ? 'card today-day' : 'card'} key={d.day}>
           <div class="meal-head">
             <h3>{d.day}</h3>
-            <span class="muted small">{d.day === today ? 'Bugün' : ''}</span>
+            <span class="muted small">
+              {done?.has(d.day) ? '✓ Yapıldı' : ''}
+              {done?.has(d.day) && d.day === today ? ' · ' : ''}
+              {d.day === today ? 'Bugün' : ''}
+            </span>
           </div>
           <p>
             <strong>{d.title}</strong>

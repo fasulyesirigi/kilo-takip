@@ -29,10 +29,14 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
   const ctx = useRuleCtx(profile);
   const program = useLive(() => getProgram(profile.person), [profile.person]);
   const workout = program ? workoutFor(program, date) : null;
+  const exercises = useLive(() => db.exercises.where('date').equals(date).toArray(), [date]) ?? [];
   const logDates = useLive(async () => new Set((await db.foodLogs.orderBy('date').uniqueKeys()) as string[]), []);
 
   const currentKg = latest?.kg ?? profile.startWeightKg;
-  const targets = computeTargets(profile, currentKg);
+  const burned = exercises.reduce((s, e) => s + e.kcal, 0);
+  const exMin = exercises.reduce((s, e) => s + e.minutes, 0);
+  const base = computeTargets(profile, currentKg);
+  const targets = profile.exerciseAddBack ? { ...base, kcal: base.kcal + burned } : base;
   const kcal = logs.reduce((s, l) => s + l.kcal, 0);
   const protein = round1(logs.reduce((s, l) => s + l.proteinG, 0));
   const waterMl = water.reduce((s, w) => s + w.ml, 0);
@@ -81,6 +85,14 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
             <span class="muted small">Hedef</span>
             <strong>{targets.kcal} kcal</strong>
           </div>
+          {burned > 0 && (
+            <div>
+              <span class="muted small">Egzersiz</span>
+              <strong>
+                {exMin} dk · {burned} kcal
+              </strong>
+            </div>
+          )}
           {days > 0 && (
             <div>
               <span class="muted small">Seri</span>
@@ -135,6 +147,17 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
               <span class="muted small">{it.detail}</span>
             </div>
           ))}
+          {exercises.map((e) => (
+            <div class="log-row" key={e.id}>
+              <span>✓ {e.name}</span>
+              <span class="muted small">
+                {e.minutes} dk · {e.kcal} kcal
+              </span>
+            </div>
+          ))}
+          <button class="btn ghost add" onClick={() => go('/spor', date === today ? undefined : { tarih: date })}>
+            + Egzersiz kaydet
+          </button>
         </section>
       )}
 

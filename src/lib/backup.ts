@@ -13,6 +13,7 @@ const TABLES = [
   'medLogs',
   'labs',
   'dailyNotes',
+  'exercises',
 ] as const;
 const APP_ID = 'kilo-takip';
 

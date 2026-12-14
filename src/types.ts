@@ -31,6 +31,8 @@ export interface Profile {
   breakfastWaitMin?: number;
   /** Sonraki tahlil tarihi (YYYY-MM-DD); boşsa son TSH + 6 ay */
   nextLabDate?: string;
+  /** Egzersizde yakılan kaloriyi günlük hedefe ekle (varsayılan: hayır) */
+  exerciseAddBack?: boolean;
 }
 
 export interface FoodUnit {
@@ -163,4 +165,23 @@ export interface Program {
   };
   exercise: { week: ProgramDay[]; notes: string[] };
   warnings: string[];
+}
+
+export type ExerciseKind = 'cardio' | 'strength' | 'flex' | 'sport' | 'other';
+
+export interface ExerciseLog {
+  id?: number;
+  date: string;
+  /** Kaydın zamanı (ISO) */
+  time: string;
+  /** ACTIVITIES id'si; 'custom' = elle girilen */
+  activityId: string;
+  name: string;
+  kind: ExerciseKind;
+  minutes: number;
+  met: number;
+  /** Hesapta kullanılan kilo */
+  kg: number;
+  kcal: number;
+  note?: string;
 }

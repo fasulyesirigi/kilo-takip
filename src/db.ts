@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type {
   DailyNote,
   DoseStatus,
+  ExerciseLog,
   Food,
   FoodLog,
   LabResult,
@@ -32,6 +33,7 @@ class AppDB extends Dexie {
   medLogs!: Table<MedLog, number>;
   labs!: Table<LabResult, number>;
   dailyNotes!: Table<DailyNote, string>;
+  exercises!: Table<ExerciseLog, number>;
 
   constructor() {
     super('kilo-takip');
@@ -50,6 +52,10 @@ class AppDB extends Dexie {
       medLogs: '++id, date, medId, [medId+date+slot]',
       labs: '++id, date, test',
       dailyNotes: 'date',
+    });
+    // Faz 3: egzersiz kaydı
+    this.version(3).stores({
+      exercises: '++id, date',
     });
   }
 }
