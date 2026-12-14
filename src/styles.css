@@ -798,3 +798,59 @@ ul.options li::marker {
 .tiny {
   font-size: 0.72rem;
 }
+
+/* Doktor özeti */
+.report-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 6px;
+}
+.rtable th,
+.rtable td {
+  text-align: left;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.rtable th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.rtable td:last-child {
+  text-align: right;
+}
+@media print {
+  :root {
+    --bg: #fff;
+    --card: #fff;
+    --text: #000;
+    --muted: #444;
+    --line: #ccc;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .no-print,
+  .tabbar {
+    display: none !important;
+  }
+  .screen {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .report .card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+    margin-bottom: 8px;
+  }
+}

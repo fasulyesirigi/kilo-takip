@@ -6,6 +6,7 @@ import { addDays, formatShort, todayStr } from '../lib/date';
 import { WeightChart } from '../components/WeightChart';
 import { Bar } from '../components/ui';
 import { Badges } from '../components/Badges';
+import { WeekSummary } from '../components/WeekSummary';
 
 const n = (s: string) => Number(s.replace(',', '.'));
 
@@ -80,6 +81,8 @@ export function Progress({ profile }: { profile: Profile }) {
       <section class="card">
         <Bar label="Hedefe ilerleme" value={progress} max={1} text={`%${Math.round(progress * 100)}`} />
       </section>
+
+      <WeekSummary profile={profile} currentKg={weights.at(-1)?.kg ?? profile.startWeightKg} />
 
       <Badges profile={profile} weights={weights} />
 

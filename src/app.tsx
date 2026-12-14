@@ -10,6 +10,7 @@ import { Health } from './screens/Health';
 import { readRoute } from './lib/router';
 import { Program } from './screens/Program';
 import { Exercise } from './screens/Exercise';
+import { Report } from './screens/Report';
 import { PersonPick } from './components/PersonPick';
 import { db } from './db';
 
@@ -62,6 +63,9 @@ export function App() {
       break;
     case '/saglik':
       screen = <Health profile={profile} />;
+      break;
+    case '/rapor':
+      screen = <Report profile={profile} />;
       break;
     case '/ilerleme':
       screen = <Progress profile={profile} />;

@@ -10,8 +10,9 @@
 - Faz 4 yayında (f592829): `conditions/pmos.ts` (kutu günü kartı, unutulan hap <12/≥12 saat, haptan ≤4 saat sonra kusma/ishal, sigara/pıhtı kartı, %5–10 kilo motivasyonu, şekerli/rafine-karb bilgi + protein/lif olumlu geri bildirim). `lib/cycle.ts` adet döngüsü. Sağlık'ta "Döngü ve belirtiler" (adet günü, sivilce/kıllanma 1–5, kusma/ishal), Ayarlar'da sigara, İlaçlar'da Diane-35 (21/7) + Polisitol hazır ekleme. Yeni MedTag: kombine-hap, inositol. Yemek etiketleri `GL_TAGS` (foods.ts, SEED_VERSION 2; ensureSeed mevcut hazır yemeklere etiket birleştirir). DB şeması değişmedi (yeni alanlar indekssiz). RuleCtx.yesterdayLogs eklendi. Test: `conditions/pmos.test.ts`.
 - Kardelen'in telefonu: mevcut profilde condition yok; Ayarlar > Profil'de "PMOS (PKOS)" işaretlenmeli, sonra İlaçlar'dan Diane'yi ekleyip kutuya başladığı günü girmeli.
 - Telefonda test edilecek: kutu günü kartı, unutulan hap kartı, Sağlık'taki döngü kartı.
-- Faz 5a tamam (push bekliyor): seri + rozetler. `lib/badges.ts` (+test): bestStreak, su hedefi serisi, 12 rozet (kayıt serisi, su, egzersiz sayısı, kilo: 7 gün ort. en düşük değerden). Rozetler DB'de saklanmaz, geçmişten hesaplanır. Bugün'de kayıt + su serisi, İlerleme'de `components/Badges.tsx`.
-- Sıradaki Faz 5 parçaları (opsiyonel): genel haftalık özet, doktor için yazdırılabilir özet (PDF), Web Push (Cloudflare).
+- Faz 5b tamam (push bekliyor): `lib/report.ts` (+test) dönem özeti. İlerleme'de "Son 7 gün" kartı (önceki haftaya göre fark, `components/WeekSummary.tsx`). `#/rapor` doktor özeti (Sağlık'tan link): kilo + haftalık ort., beslenme, ilaç uyumu, tahliller, PMOS döngü/belirtiler; `window.print()` + print CSS ile PDF. Telefonda yazdır → PDF testi bekliyor.
+- Faz 5a yayında (ee5d017): seri + rozetler. `lib/badges.ts` (+test): bestStreak, su hedefi serisi, 12 rozet (kayıt serisi, su, egzersiz sayısı, kilo: 7 gün ort. en düşük değerden). Rozetler DB'de saklanmaz, geçmişten hesaplanır. Bugün'de kayıt + su serisi, İlerleme'de `components/Badges.tsx`.
+- Faz 5'te kalan tek iş: Web Push (Cloudflare Worker + cron; Yavuz'un Cloudflare hesabı ve VAPID anahtarı gerekir).
 - Dev sunucu: `.claude/launch.json` → `kilo-takip-dev` (http://localhost:5173/kilo-takip/).
 
 ## Kararlar

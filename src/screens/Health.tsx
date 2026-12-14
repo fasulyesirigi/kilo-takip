@@ -33,6 +33,13 @@ export function Health({ profile }: { profile: Profile }) {
         <h2>Sağlık</h2>
       </header>
 
+      <section class="card notice">
+        <span>Doktor kontrolüne giderken kilo, beslenme, ilaç uyumu ve tahlillerin özetini PDF olarak al.</span>
+        <a class="btn small" href="#/rapor">
+          Doktor özeti
+        </a>
+      </section>
+
       <section class="card">
         <h3>Bugün enerjin</h3>
         <div class="segmented">
