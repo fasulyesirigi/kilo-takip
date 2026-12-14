@@ -13,6 +13,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      // Web Push handler'ı (public/push-sw.js) üretilen sw.js'e eklenir
+      workbox: { importScripts: ['push-sw.js'] },
       manifest: {
         name: 'Kilo Takip',
         short_name: 'Kilo Takip',
@@ -33,6 +35,6 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'worker/src/**/*.test.ts'],
   },
 });

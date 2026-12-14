@@ -1,0 +1,16 @@
+name = "kilo-takip-push"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Her dakika: o dakikaya denk gelen ilaç saatlerine push
+[triggers]
+crons = ["* * * * *"]
+
+# `npx wrangler kv namespace create SUBS` çıktısındaki id'yi buraya yaz
+[[kv_namespaces]]
+binding = "SUBS"
+id = "KV_ID_BURAYA"
+
+[vars]
+ALLOWED_ORIGIN = "https://fasulyesirigi.github.io"
+VAPID_SUBJECT = "https://fasulyesirigi.github.io/kilo-takip/"

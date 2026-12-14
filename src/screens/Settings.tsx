@@ -5,6 +5,7 @@ import { computeBaseTargets } from '../lib/calc';
 import { ProfileForm, type ProfileInput } from '../components/ProfileForm';
 import { restoreBackup, saveBackup } from '../lib/backup';
 import { PERSONS } from '../lib/program';
+import { PushCard } from '../components/PushCard';
 
 export function Settings({ profile }: { profile: Profile }) {
   const latest = useLive(() => db.weights.orderBy('date').last(), []);
@@ -88,6 +89,8 @@ export function Settings({ profile }: { profile: Profile }) {
           <p class="hint">Kombine hapla ilgili uyarıları buna göre gösteririm. Bu bilgi sadece bu telefonda kalır.</p>
         </section>
       )}
+
+      <PushCard />
 
       <section class="card">
         <h3>Yedek</h3>

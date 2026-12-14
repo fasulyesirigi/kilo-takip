@@ -15,6 +15,7 @@ Canlı: https://fasulyesirigi.github.io/kilo-takip/ · Repo: fasulyesirigi/kilo-
 - `src/data/foods.ts` hazır yemekler (`SEED_VERSION`) · `src/conditions/index.ts` hastalık profilleri
 - `src/screens/` Setup, Today (+`MEALS`), AddFood, Progress, Settings · `src/components/` ProfileForm, ui (Ring/Bar/Stepper), WeightChart
 - `src/styles.css` tek stil dosyası (CSS değişkenleri, light/dark)
+- `worker/` Web Push için Cloudflare Worker (ayrı package.json; testleri kök Vitest'te) · `public/push-sw.js` SW push handler · kurulum `docs/web-push.md`
 
 ## Doğrulama (ucuzdan pahalıya)
 1. `npm.cmd test` ve `npm.cmd run build`: her değişiklikte zorunlu, çoğu zaman yeterli.

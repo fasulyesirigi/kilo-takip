@@ -1,0 +1,13 @@
+{
+  "name": "kilo-takip-push",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

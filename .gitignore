@@ -3,3 +3,8 @@ dist/
 dev-dist/
 *.log
 .DS_Store
+
+# Cloudflare Worker yerel dosyaları (gizli anahtar)
+worker/.dev.vars
+worker/.wrangler/
+worker/node_modules/

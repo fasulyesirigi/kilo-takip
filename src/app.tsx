@@ -11,6 +11,7 @@ import { readRoute } from './lib/router';
 import { Program } from './screens/Program';
 import { Exercise } from './screens/Exercise';
 import { Report } from './screens/Report';
+import { usePushSync } from './components/PushCard';
 import { PersonPick } from './components/PersonPick';
 import { db } from './db';
 
@@ -26,6 +27,7 @@ const TABS = [
 export function App() {
   const [route, setRoute] = useState(readRoute);
   const profile = useLive(getProfile);
+  usePushSync();
 
   useEffect(() => {
     const onHash = () => {
