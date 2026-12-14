@@ -23,6 +23,10 @@ export interface Profile {
   targetsOverride: Partial<Targets>;
   createdAt: string;
   lastBackupAt?: string;
+  /** Hipotiroid: tiroid ilacından sonra kahvaltı için beklenecek dakika (varsayılan 30) */
+  breakfastWaitMin?: number;
+  /** Sonraki tahlil tarihi (YYYY-MM-DD); boşsa son TSH + 6 ay */
+  nextLabDate?: string;
 }
 
 export interface FoodUnit {
@@ -80,4 +84,56 @@ export interface Measurement {
 export interface MetaEntry {
   key: string;
   value: unknown;
+}
+
+/** İlaç/takviye etiketleri; hastalık kuralları bunlara bakar */
+export type MedTag = 'levotiroksin' | 'kalsiyum' | 'demir' | 'magnezyum' | 'antasit' | 'biotin';
+export type MedTiming = 'empty' | 'food' | 'any';
+
+/** Her gün ya da döngüsel (ör. 21 gün hap + 7 gün ara) */
+export type MedSchedule = { kind: 'daily' } | { kind: 'cycle'; onDays: number; offDays: number; startDate: string };
+
+export interface Med {
+  id?: number;
+  name: string;
+  dose: string;
+  /** 'HH:MM' saatleri, sıralı */
+  times: string[];
+  timing: MedTiming;
+  tags: MedTag[];
+  /** Kalan adet; boşsa takip edilmez */
+  stock?: number;
+  schedule: MedSchedule;
+  active: 0 | 1;
+  createdAt: string;
+}
+
+export type DoseStatus = 'taken' | 'skipped' | 'snoozed';
+
+export interface MedLog {
+  id?: number;
+  medId: number;
+  date: string;
+  /** Planlanan saat 'HH:MM' */
+  slot: string;
+  status: DoseStatus;
+  /** Kaydın gerçek zamanı (ISO) */
+  at: string;
+  /** Ertelendiyse hatırlatma zamanı (ISO) */
+  snoozeUntil?: string;
+}
+
+export interface LabResult {
+  id?: number;
+  date: string;
+  test: string;
+  value: number;
+  unit: string;
+}
+
+export interface DailyNote {
+  date: string;
+  /** 1–5 */
+  energy?: number;
+  note?: string;
 }

@@ -1,7 +1,19 @@
 import { db } from '../db';
 import { todayStr } from './date';
 
-const TABLES = ['profile', 'foods', 'foodLogs', 'waterLogs', 'weights', 'measurements', 'meta'] as const;
+const TABLES = [
+  'profile',
+  'foods',
+  'foodLogs',
+  'waterLogs',
+  'weights',
+  'measurements',
+  'meta',
+  'meds',
+  'medLogs',
+  'labs',
+  'dailyNotes',
+] as const;
 const APP_ID = 'kilo-takip';
 
 interface BackupFile {
@@ -20,7 +32,13 @@ export async function createBackup(): Promise<File> {
 
 /** Telefonda paylaşım menüsünü açar (Dosyalar/Drive/WhatsApp'a kaydedilebilir); desteklenmiyorsa indirir. true = kaydedildi. */
 export async function saveBackup(): Promise<boolean> {
-  const file = await createBackup();
+  if (!(await shareOrDownload(await createBackup()))) return false;
+  await db.profile.update(1, { lastBackupAt: new Date().toISOString() });
+  return true;
+}
+
+/** Dosyayı paylaşım menüsüyle verir, desteklenmiyorsa indirir. false = kullanıcı vazgeçti. */
+export async function shareOrDownload(file: File): Promise<boolean> {
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: file.name });
@@ -36,7 +54,6 @@ export async function saveBackup(): Promise<boolean> {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
-  await db.profile.update(1, { lastBackupAt: new Date().toISOString() });
   return true;
 }
 

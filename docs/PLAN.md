@@ -3,7 +3,9 @@
 ## Durum (2026-12-14)
 - Faz 1 tamam ve yayında: https://fasulyesirigi.github.io/kilo-takip/ (repo fasulyesirigi/kilo-takip, Pages = GitHub Actions). Telefonda kurulum ve kullanım çalışıyor (Yavuz doğruladı).
 - Not: Claude'un tarayıcı paneli service worker kaydına izin vermiyor; SW/offline testi telefonda yapılır.
-- Sıradaki: Faz 2 (ilaç + hipotiroid).
+- Faz 2 kodlandı (yerelde, push bekliyor): ilaçlar (`/ilaclar`: günlük/döngülü takvim, Aldım/Atla/+30 dk, uyum %, stok, .ics), kural motoru (`src/conditions/`: types, index, hypothyroid, useRuleCtx), Bugün'de ilaç + kural kartları, yemek eklerken uyarı, Sağlık (`/saglik`: enerji 1–5 + not, tahliller, sonraki tahlil tarihi), Ayarlar'da kahvaltı bekleme 30/45/60. DB `version(2)`. Testler: `lib/meds.test.ts`, `conditions/hypothyroid.test.ts`.
+- Telefonda test edilecek: .ics'in Android/iPhone takvimine eklenmesi, 6 sekmeli alt menü, ilaç formu sheet'i.
+- Sıradaki: Faz 3 (egzersiz).
 - Dev sunucu: `.claude/launch.json` → `kilo-takip-dev` (http://localhost:5173/kilo-takip/).
 
 ## Kararlar

@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'preact/hooks';
 import { db, useLive } from '../db';
 import { go } from '../lib/router';
-import type { Food, Meal } from '../types';
+import type { Food, Meal, Profile } from '../types';
 import { portion, round1, searchFoods } from '../lib/calc';
 import { addDays, todayStr } from '../lib/date';
 import { CATEGORIES } from '../data/foods';
 import { Stepper } from '../components/ui';
 import { MEALS } from './Today';
+import { foodWarnings, type Warning } from '../conditions';
+import { useRuleCtx } from '../conditions/useRuleCtx';
 
 function guessMeal(): Meal {
   const h = new Date().getHours();
@@ -16,8 +18,9 @@ function guessMeal(): Meal {
   return 'snack';
 }
 
-export function AddFood({ params }: { params: URLSearchParams }) {
+export function AddFood({ profile, params }: { profile: Profile; params: URLSearchParams }) {
   const date = params.get('tarih') ?? todayStr();
+  const ctx = useRuleCtx(profile);
   const [meal, setMeal] = useState<Meal>((params.get('ogun') as Meal) ?? guessMeal());
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Food | null>(null);
@@ -143,6 +146,7 @@ export function AddFood({ params }: { params: URLSearchParams }) {
       {selected && (
         <PortionSheet
           food={selected}
+          warnings={ctx && date === ctx.today ? foodWarnings(ctx, selected) : []}
           onClose={() => setSelected(null)}
           onAdd={async (unitName, qty) => {
             const p = portion(selected, unitName, qty);
@@ -184,7 +188,17 @@ function FoodRow({ food, onPick }: { food: Food; onPick: (f: Food) => void }) {
   );
 }
 
-function PortionSheet({ food, onClose, onAdd }: { food: Food; onClose: () => void; onAdd: (unit: string, qty: number) => void }) {
+function PortionSheet({
+  food,
+  warnings,
+  onClose,
+  onAdd,
+}: {
+  food: Food;
+  warnings: Warning[];
+  onClose: () => void;
+  onAdd: (unit: string, qty: number) => void;
+}) {
   const [unit, setUnit] = useState(food.units[0].name);
   const [qty, setQty] = useState(unit === 'gram' ? 100 : 1);
   const isGram = unit === 'gram';
@@ -205,6 +219,11 @@ function PortionSheet({ food, onClose, onAdd }: { food: Food; onClose: () => voi
         <p class="muted small">
           {CATEGORIES[food.category]} · 100 g: {food.kcal100} kcal, {food.protein100} g protein
         </p>
+        {warnings.map((w, i) => (
+          <p key={i} class={w.level === 'warn' ? 'warn' : 'toast-inline'}>
+            {w.text}
+          </p>
+        ))}
         <div class="unit-chips">
           {food.units.map((u) => (
             <button

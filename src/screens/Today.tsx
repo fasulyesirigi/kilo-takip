@@ -4,6 +4,8 @@ import type { Meal, Profile } from '../types';
 import { computeTargets, round1, streak } from '../lib/calc';
 import { addDays, daysBetween, formatLong, todayStr } from '../lib/date';
 import { Bar, Ring } from '../components/ui';
+import { DoseList, RuleCards } from '../components/Doses';
+import { useRuleCtx } from '../conditions/useRuleCtx';
 
 export const MEALS: { id: Meal; label: string }[] = [
   { id: 'breakfast', label: 'Kahvaltı' },
@@ -20,6 +22,9 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
   const logs = useLive(() => db.foodLogs.where('date').equals(date).sortBy('time'), [date]) ?? [];
   const water = useLive(() => db.waterLogs.where('date').equals(date).toArray(), [date]) ?? [];
   const latest = useLive(() => db.weights.orderBy('date').last(), []);
+  const meds = useLive(() => db.meds.where('active').equals(1).toArray(), []) ?? [];
+  const medLogs = useLive(() => db.medLogs.where('date').equals(date).toArray(), [date]) ?? [];
+  const ctx = useRuleCtx(profile);
   const logDates = useLive(async () => new Set((await db.foodLogs.orderBy('date').uniqueKeys()) as string[]), []);
 
   const currentKg = latest?.kg ?? profile.startWeightKg;
@@ -96,6 +101,20 @@ export function Today({ profile, params }: { profile: Profile; params: URLSearch
           </button>
         </div>
       </section>
+
+      {date === today && ctx && <RuleCards ctx={ctx} />}
+
+      {!!meds.length && (
+        <section class="card">
+          <div class="meal-head">
+            <h3>İlaçlar</h3>
+            <a class="muted small" href="#/ilaclar">
+              Tümü ›
+            </a>
+          </div>
+          <DoseList ctx={ctx} meds={meds} logs={medLogs} date={date} />
+        </section>
+      )}
 
       {backupDue && date === today && (
         <section class="card notice">

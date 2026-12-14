@@ -58,6 +58,20 @@ export function Settings({ profile }: { profile: Profile }) {
         <TargetInput field="waterMl" label="Su (ml)" base={base} profile={profile} />
       </section>
 
+      {profile.conditions.includes('hypothyroid') && (
+        <section class="card">
+          <h3>Hipotiroidi</h3>
+          <p class="hint">Tiroid ilacından sonra kahvaltı ve kahve için beklenecek süre. Doktorunun söylediği süreyi seç.</p>
+          <div class="segmented">
+            {[30, 45, 60].map((m) => (
+              <button key={m} class={(profile.breakfastWaitMin ?? 30) === m ? 'on' : ''} onClick={() => db.profile.update(1, { breakfastWaitMin: m })}>
+                {m} dk
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section class="card">
         <h3>Yedek</h3>
         <p class="hint">

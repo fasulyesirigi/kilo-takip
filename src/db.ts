@@ -1,6 +1,19 @@
 import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'preact/hooks';
-import type { Food, FoodLog, Measurement, MetaEntry, Profile, WaterLog, WeightEntry } from './types';
+import type {
+  DailyNote,
+  DoseStatus,
+  Food,
+  FoodLog,
+  LabResult,
+  Measurement,
+  Med,
+  MedLog,
+  MetaEntry,
+  Profile,
+  WaterLog,
+  WeightEntry,
+} from './types';
 import { SEED_FOODS, SEED_VERSION } from './data/foods';
 
 class AppDB extends Dexie {
@@ -11,6 +24,10 @@ class AppDB extends Dexie {
   weights!: Table<WeightEntry, string>;
   measurements!: Table<Measurement, [string, string]>;
   meta!: Table<MetaEntry, string>;
+  meds!: Table<Med, number>;
+  medLogs!: Table<MedLog, number>;
+  labs!: Table<LabResult, number>;
+  dailyNotes!: Table<DailyNote, string>;
 
   constructor() {
     super('kilo-takip');
@@ -22,6 +39,13 @@ class AppDB extends Dexie {
       weights: 'date',
       measurements: '[date+kind], date, kind',
       meta: 'key',
+    });
+    // Faz 2: ilaçlar, tahliller, günlük not. Eski sürümü silme: telefonlardaki veri korunur.
+    this.version(2).stores({
+      meds: '++id, active',
+      medLogs: '++id, date, medId, [medId+date+slot]',
+      labs: '++id, date, test',
+      dailyNotes: 'date',
     });
   }
 }
@@ -56,4 +80,34 @@ export function useLive<T>(query: () => Promise<T> | T, deps: unknown[] = []): T
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   return value;
+}
+
+/** Bir dozun durumunu kaydeder (aynı gün+saat için tek kayıt). Stok takibi varsa alındı/geri alındıkça günceller. */
+export async function setDoseStatus(med: Med, date: string, slot: string, status: DoseStatus | null, now = new Date()) {
+  await db.transaction('rw', db.medLogs, db.meds, async () => {
+    const existing = await db.medLogs.where('[medId+date+slot]').equals([med.id!, date, slot]).first();
+    const wasTaken = existing?.status === 'taken';
+    if (status === null) {
+      if (existing?.id) await db.medLogs.delete(existing.id);
+    } else {
+      const log: MedLog = { medId: med.id!, date, slot, status, at: now.toISOString() };
+      if (status === 'snoozed') log.snoozeUntil = new Date(now.getTime() + 30 * 60_000).toISOString();
+      if (existing?.id) await db.medLogs.put({ ...log, id: existing.id });
+      else await db.medLogs.add(log);
+    }
+    const isTaken = status === 'taken';
+    if (wasTaken !== isTaken) {
+      const fresh = await db.meds.get(med.id!);
+      if (fresh?.stock != null) await db.meds.update(med.id!, { stock: Math.max(0, fresh.stock + (isTaken ? -1 : 1)) });
+    }
+  });
+}
+
+export async function getDismissed(): Promise<string[]> {
+  return ((await db.meta.get('dismissedCards'))?.value as string[]) ?? [];
+}
+
+export async function dismissCard(id: string) {
+  const list = await getDismissed();
+  if (!list.includes(id)) await db.meta.put({ key: 'dismissedCards', value: [...list, id] });
 }

@@ -5,12 +5,16 @@ import { AddFood } from './screens/AddFood';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Setup } from './screens/Setup';
+import { Meds } from './screens/Meds';
+import { Health } from './screens/Health';
 import { readRoute } from './lib/router';
 
 const TABS = [
   { path: '/', label: 'Bugün', icon: '◉' },
   { path: '/ekle', label: 'Yemek', icon: '+' },
+  { path: '/ilaclar', label: 'İlaç', icon: '℞' },
   { path: '/ilerleme', label: 'İlerleme', icon: '↘' },
+  { path: '/saglik', label: 'Sağlık', icon: '♥' },
   { path: '/ayarlar', label: 'Ayarlar', icon: '⚙' },
 ];
 
@@ -33,7 +37,13 @@ export function App() {
   let screen;
   switch (route.path) {
     case '/ekle':
-      screen = <AddFood params={route.params} />;
+      screen = <AddFood profile={profile} params={route.params} />;
+      break;
+    case '/ilaclar':
+      screen = <Meds profile={profile} />;
+      break;
+    case '/saglik':
+      screen = <Health profile={profile} />;
       break;
     case '/ilerleme':
       screen = <Progress profile={profile} />;
